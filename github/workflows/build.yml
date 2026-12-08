@@ -1,0 +1,43 @@
+name: Build Venus Kernel (FTS Non-SALIXP)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout kernel source
+        uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y bc bison build-essential ccache curl flex git \
+            libssl-dev libelf-dev python3 python-is-python3 device-tree-compiler \
+            clang lld llvm gcc-aarch64-linux-gnu
+
+      - name: Configure kernel
+        run: |
+          make O=out ARCH=arm64 CC=clang LLVM=1 LLVM_IAS=1 \
+            CROSS_COMPILE=aarch64-linux-gnu- \
+            vendor/lahaina-qgki_defconfig vendor/venus_QGKI.config
+
+      - name: Build Image, dtbo.img, and modules
+        run: |
+          make O=out ARCH=arm64 CC=clang LLVM=1 LLVM_IAS=1 \
+            CROSS_COMPILE=aarch64-linux-gnu- \
+            -j$(nproc) Image dtbo.img modules
+
+      - name: Collect artifacts
+        run: |
+          mkdir -p release_out/modules
+          cp out/arch/arm64/boot/Image release_out/
+          cp out/arch/arm64/boot/dtbo.img release_out/
+          find out -name "*.ko" -exec cp {} release_out/modules/ \;
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: venus-fts-patched
+          path: release_out/
