@@ -27,15 +27,13 @@ jobs:
         run: |
           make O=out ARCH=arm64 CC=clang LLVM=1 LLVM_IAS=1 \
             CROSS_COMPILE=aarch64-linux-gnu- \
-            -j$(nproc) Image dtbo.img modules
+            -j$(nproc) Image modules
 
       - name: Collect artifacts
         run: |
           mkdir -p release_out/modules
-          cp out/arch/arm64/boot/Image release_out/
-          cp out/arch/arm64/boot/dtbo.img release_out/
-          find out -name "*.ko" -exec cp {} release_out/modules/ \;
-
+cp out/arch/arm64/boot/Image release_out/
+find out -name "*.ko" -exec cp {} release_out/modules/ \;
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4
         with:
