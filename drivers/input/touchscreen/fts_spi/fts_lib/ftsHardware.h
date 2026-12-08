@@ -26,7 +26,7 @@
 /* DIGITAL CHIP INFO */
 //#define ALIX
 //#define WALNUT
-#define SALIXP
+//#define SALIXP
 
 #ifdef ALIX
 #define DCHIP_ID_0			0x36	/* /< LSB chip ID for FTM5 */
